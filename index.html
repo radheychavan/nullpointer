@@ -1,0 +1,416 @@
+
+
+Index · HTML
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NULLPOINT — Custom High-Performance Systems</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg: #0B1410;
+    --bg-raised: #0F1A15;
+    --board: #101d17;
+    --gold: #C9A227;
+    --gold-dim: #7a641c;
+    --cyan: #5EEAD4;
+    --magenta: #FF3D81;
+    --ink: #E8E6DE;
+    --ink-dim: #8fa199;
+    --line: #21332a;
+  }
+  *{margin:0;padding:0;box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  body{
+    background:var(--bg);
+    color:var(--ink);
+    font-family:'Inter',sans-serif;
+    overflow-x:hidden;
+  }
+  ::selection{background:var(--gold);color:#0B1410;}
+ 
+  /* ---------- background circuit layer ---------- */
+  .board-bg{
+    position:fixed; inset:0; z-index:0; pointer-events:none;
+    opacity:0.35;
+  }
+  .board-bg path{
+    fill:none; stroke:var(--gold-dim); stroke-width:1;
+  }
+  .board-bg .pulse{
+    stroke:var(--cyan);
+    stroke-width:1.6;
+    stroke-dasharray:6 340;
+    filter:drop-shadow(0 0 4px var(--cyan));
+    animation:travel 7s linear infinite;
+  }
+  .board-bg .pulse.p2{animation-delay:-2.3s; stroke:var(--gold);}
+  .board-bg .pulse.p3{animation-delay:-4.6s; stroke:var(--magenta);}
+  @keyframes travel{
+    from{stroke-dashoffset:0;}
+    to{stroke-dashoffset:-1000;}
+  }
+  .board-bg circle{fill:var(--gold-dim); opacity:.6;}
+ 
+  section{position:relative; z-index:1;}
+ 
+  /* ---------- nav ---------- */
+  nav{
+    position:fixed; top:0; left:0; right:0; z-index:50;
+    display:flex; align-items:center; justify-content:space-between;
+    padding:22px 48px;
+    backdrop-filter:blur(10px);
+    background:rgba(11,20,16,0.55);
+    border-bottom:1px solid var(--line);
+  }
+  .logo{
+    font-family:'JetBrains Mono',monospace;
+    font-weight:700; letter-spacing:2px; font-size:15px;
+    display:flex; align-items:center; gap:8px;
+  }
+  .logo::before{
+    content:''; width:8px; height:8px; border-radius:50%;
+    background:var(--cyan); box-shadow:0 0 8px var(--cyan);
+    animation:blink 2.4s ease-in-out infinite;
+  }
+  @keyframes blink{0%,100%{opacity:1;}50%{opacity:.25;}}
+  nav ul{list-style:none; display:flex; gap:36px;}
+  nav a{
+    color:var(--ink-dim); text-decoration:none; font-size:13px;
+    font-family:'JetBrains Mono',monospace; letter-spacing:.5px;
+    transition:color .2s;
+  }
+  nav a:hover, nav a:focus-visible{color:var(--cyan);}
+ 
+  /* ---------- hero ---------- */
+  .hero{
+    min-height:100vh; display:flex; flex-direction:column;
+    align-items:flex-start; justify-content:center;
+    padding:0 48px; max-width:1200px; margin:0 auto;
+  }
+  .eyebrow{
+    font-family:'JetBrains Mono',monospace; color:var(--gold);
+    font-size:13px; letter-spacing:3px; text-transform:uppercase;
+    display:flex; align-items:center; gap:10px; margin-bottom:24px;
+    opacity:0; animation:rise .7s ease forwards; animation-delay:.1s;
+  }
+  .eyebrow .bar{width:32px; height:1px; background:var(--gold);}
+  h1{
+    font-family:'Space Grotesk',sans-serif; font-weight:700;
+    font-size:clamp(2.6rem,7vw,5.4rem); line-height:1.02;
+    letter-spacing:-.02em; max-width:900px;
+    opacity:0; animation:rise .8s ease forwards; animation-delay:.25s;
+  }
+  h1 span{color:var(--cyan);}
+  .hero-sub{
+    margin-top:26px; max-width:520px; color:var(--ink-dim);
+    font-size:1.05rem; line-height:1.6;
+    opacity:0; animation:rise .8s ease forwards; animation-delay:.4s;
+  }
+  @keyframes rise{from{opacity:0; transform:translateY(18px);} to{opacity:1; transform:translateY(0);}}
+ 
+  .hero-cta{
+    margin-top:40px; display:flex; gap:16px; align-items:center;
+    opacity:0; animation:rise .8s ease forwards; animation-delay:.55s;
+  }
+  .btn{
+    font-family:'JetBrains Mono',monospace; font-size:13px; letter-spacing:1px;
+    padding:15px 28px; border-radius:2px; cursor:pointer;
+    text-decoration:none; display:inline-flex; align-items:center; gap:10px;
+    transition:transform .2s ease, box-shadow .2s ease;
+  }
+  .btn-primary{
+    background:var(--cyan); color:#0B1410; border:none; font-weight:700;
+  }
+  .btn-primary:hover{transform:translateY(-2px); box-shadow:0 8px 24px -8px var(--cyan);}
+  .btn-ghost{
+    background:transparent; color:var(--ink); border:1px solid var(--line);
+  }
+  .btn-ghost:hover{border-color:var(--gold); color:var(--gold); transform:translateY(-2px);}
+ 
+  /* live readout strip */
+  .readout{
+    margin-top:64px; display:flex; gap:0; border:1px solid var(--line);
+    border-radius:4px; overflow:hidden; width:fit-content;
+    opacity:0; animation:rise .8s ease forwards; animation-delay:.7s;
+  }
+  .readout div{
+    padding:16px 26px; border-right:1px solid var(--line);
+    font-family:'JetBrains Mono',monospace;
+  }
+  .readout div:last-child{border-right:none;}
+  .readout .val{font-size:1.4rem; color:var(--cyan); font-weight:700;}
+  .readout .lbl{font-size:10px; color:var(--ink-dim); letter-spacing:1.5px; margin-top:4px;}
+ 
+  /* ---------- section shell ---------- */
+  .section{
+    max-width:1200px; margin:0 auto; padding:140px 48px;
+  }
+  .section-head{
+    display:flex; justify-content:space-between; align-items:flex-end;
+    margin-bottom:64px; flex-wrap:wrap; gap:20px;
+    border-bottom:1px solid var(--line); padding-bottom:28px;
+  }
+  .section-head h2{
+    font-family:'Space Grotesk',sans-serif; font-size:clamp(1.8rem,4vw,2.8rem);
+    font-weight:600;
+  }
+  .section-head p{color:var(--ink-dim); max-width:360px; font-size:.95rem; line-height:1.6;}
+  .tag{
+    font-family:'JetBrains Mono',monospace; font-size:12px; color:var(--gold);
+    letter-spacing:2px;
+  }
+ 
+  /* ---------- spec sheet / build cards ---------- */
+  .builds{
+    display:grid; grid-template-columns:repeat(3,1fr); gap:24px;
+  }
+  .build-card{
+    background:var(--board); border:1px solid var(--line); border-radius:6px;
+    padding:32px 28px; position:relative; overflow:hidden;
+    opacity:0; transform:translateY(24px);
+    transition:transform .5s ease, border-color .3s ease;
+  }
+  .build-card.in{opacity:1; transform:translateY(0);}
+  .build-card:hover{border-color:var(--gold); transform:translateY(-4px);}
+  .build-card::before{
+    content:''; position:absolute; top:0; left:0; right:0; height:2px;
+    background:linear-gradient(90deg, transparent, var(--cyan), transparent);
+    transform:scaleX(0); transform-origin:left; transition:transform .5s ease;
+  }
+  .build-card:hover::before{transform:scaleX(1);}
+  .build-name{font-family:'Space Grotesk',sans-serif; font-size:1.3rem; font-weight:600;}
+  .build-role{color:var(--gold); font-family:'JetBrains Mono',monospace; font-size:11px; letter-spacing:1.5px; margin-top:6px; text-transform:uppercase;}
+  .build-specs{margin-top:24px; list-style:none;}
+  .build-specs li{
+    display:flex; justify-content:space-between; padding:9px 0;
+    border-bottom:1px dashed var(--line); font-size:13px;
+  }
+  .build-specs li span:first-child{color:var(--ink-dim); font-family:'JetBrains Mono',monospace; font-size:11px; letter-spacing:.5px;}
+  .build-price{margin-top:24px; font-family:'JetBrains Mono',monospace; font-size:1.6rem; color:var(--cyan); font-weight:700;}
+  .build-price sub{font-size:11px; color:var(--ink-dim); font-family:'Inter',sans-serif;}
+ 
+  /* ---------- benchmark bars ---------- */
+  .bench-wrap{display:flex; flex-direction:column; gap:26px;}
+  .bench-row{display:grid; grid-template-columns:180px 1fr 70px; align-items:center; gap:20px;}
+  .bench-label{font-family:'JetBrains Mono',monospace; font-size:13px; color:var(--ink-dim);}
+  .bench-track{height:10px; background:var(--board); border-radius:5px; overflow:hidden; border:1px solid var(--line);}
+  .bench-fill{
+    height:100%; width:0%; border-radius:5px;
+    background:linear-gradient(90deg, var(--gold), var(--cyan));
+    transition:width 1.4s cubic-bezier(.16,.84,.44,1);
+  }
+  .bench-val{font-family:'JetBrains Mono',monospace; font-size:13px; text-align:right; color:var(--cyan);}
+ 
+  /* ---------- process ---------- */
+  .process{display:grid; grid-template-columns:repeat(4,1fr); gap:2px; background:var(--line); border:1px solid var(--line); border-radius:6px; overflow:hidden;}
+  .process-step{background:var(--bg); padding:36px 26px;}
+  .process-step .n{font-family:'JetBrains Mono',monospace; color:var(--gold); font-size:12px; letter-spacing:2px;}
+  .process-step h3{font-family:'Space Grotesk',sans-serif; font-size:1.15rem; margin:14px 0 10px; font-weight:600;}
+  .process-step p{color:var(--ink-dim); font-size:.88rem; line-height:1.55;}
+ 
+  /* ---------- footer / cta ---------- */
+  footer{
+    border-top:1px solid var(--line); padding:80px 48px 40px;
+    text-align:center; position:relative; z-index:1;
+  }
+  footer h2{font-family:'Space Grotesk',sans-serif; font-size:clamp(1.8rem,4vw,2.6rem); margin-bottom:24px;}
+  .foot-meta{
+    margin-top:60px; display:flex; justify-content:space-between;
+    font-family:'JetBrains Mono',monospace; font-size:11px; color:var(--ink-dim);
+    max-width:1200px; margin-left:auto; margin-right:auto; letter-spacing:1px;
+    flex-wrap:wrap; gap:12px;
+  }
+ 
+  @media (max-width:860px){
+    .builds{grid-template-columns:1fr;}
+    .process{grid-template-columns:1fr;}
+    .bench-row{grid-template-columns:110px 1fr 60px; gap:12px;}
+    nav ul{display:none;}
+    .section{padding:100px 24px;}
+    .hero{padding:0 24px;}
+  }
+ 
+  @media (prefers-reduced-motion: reduce){
+    *{animation-duration:.001s !important; animation-iteration-count:1 !important; transition-duration:.001s !important; scroll-behavior:auto !important;}
+  }
+</style>
+</head>
+<body>
+ 
+<svg class="board-bg" viewBox="0 0 1440 1600" preserveAspectRatio="xMidYMin slice" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+  <path d="M0,120 H300 V260 H620 V80 H980 V340 H1440" />
+  <path d="M0,420 H180 V520 H520 V620 H900 V480 H1440" />
+  <path d="M100,0 V180 H460 V420" />
+  <path d="M0,760 H260 V900 H700 V820 H1100 V960 H1440" />
+  <path d="M1200,0 V220 H900 V420" />
+  <path d="M0,1100 H340 V1220 H760 V1140 H1180 V1300 H1440" />
+  <path d="M60,1600 V1400 H500 V1500 H900 V1360 H1440" />
+  <path class="pulse" d="M0,120 H300 V260 H620 V80 H980 V340 H1440" />
+  <path class="pulse p2" d="M0,760 H260 V900 H700 V820 H1100 V960 H1440" />
+  <path class="pulse p3" d="M100,0 V180 H460 V420" />
+  <circle cx="300" cy="120" r="4"/><circle cx="620" cy="260" r="4"/><circle cx="980" cy="80" r="4"/>
+  <circle cx="260" cy="760" r="4"/><circle cx="700" cy="900" r="4"/><circle cx="1100" cy="820" r="4"/>
+  <circle cx="460" cy="180" r="4"/><circle cx="340" cy="1100" r="4"/><circle cx="760" cy="1220" r="4"/>
+</svg>
+ 
+<nav>
+  <div class="logo">NULLPOINT</div>
+  <ul>
+    <li><a href="#builds">Builds</a></li>
+    <li><a href="#bench">Benchmarks</a></li>
+    <li><a href="#process">Process</a></li>
+    <li><a href="#contact">Contact</a></li>
+  </ul>
+</nav>
+ 
+<section class="hero">
+  <div class="eyebrow"><span class="bar"></span>CUSTOM SYSTEM INTEGRATION</div>
+  <h1>We build the machine your<br>work is currently <span>waiting on.</span></h1>
+  <p class="hero-sub">Hand-assembled workstations and rendering rigs, tuned per-build for the software you actually run — not a spec sheet copied from a review site.</p>
+  <div class="hero-cta">
+    <a href="#builds" class="btn btn-primary">View builds →</a>
+    <a href="#contact" class="btn btn-ghost">Get a quote</a>
+  </div>
+  <div class="readout">
+    <div><div class="val" id="rc-uptime">00:00:00</div><div class="lbl">BENCH UPTIME</div></div>
+    <div><div class="val">340+</div><div class="lbl">SYSTEMS SHIPPED</div></div>
+    <div><div class="val">72HR</div><div class="lbl">BURN-IN TEST</div></div>
+    <div><div class="val">3YR</div><div class="lbl">PARTS WARRANTY</div></div>
+  </div>
+</section>
+ 
+<section class="section" id="builds">
+  <div class="section-head">
+    <div>
+      <div class="tag">01 — CONFIGURATIONS</div>
+      <h2>Three starting points</h2>
+    </div>
+    <p>Every build below is a baseline — GPU, cooling, and storage are reconfigured per order based on your actual workload.</p>
+  </div>
+  <div class="builds">
+    <div class="build-card">
+      <div class="build-name">FIELD</div>
+      <div class="build-role">Creator / Streaming</div>
+      <ul class="build-specs">
+        <li><span>CPU</span><span>16-core, 5.4GHz boost</span></li>
+        <li><span>GPU</span><span>16GB, AV1 encode</span></li>
+        <li><span>MEM</span><span>32GB DDR5-6000</span></li>
+        <li><span>STORAGE</span><span>2TB NVMe Gen4</span></li>
+        <li><span>COOLING</span><span>360mm AIO</span></li>
+      </ul>
+      <div class="build-price">₹1,84,000<sub> starting</sub></div>
+    </div>
+    <div class="build-card">
+      <div class="build-name">FORGE</div>
+      <div class="build-role">Render / 3D Production</div>
+      <ul class="build-specs">
+        <li><span>CPU</span><span>24-core, 5.7GHz boost</span></li>
+        <li><span>GPU</span><span>24GB, dual-card ready</span></li>
+        <li><span>MEM</span><span>64GB DDR5-6400</span></li>
+        <li><span>STORAGE</span><span>4TB NVMe Gen4 RAID0</span></li>
+        <li><span>COOLING</span><span>Custom loop</span></li>
+      </ul>
+      <div class="build-price">₹3,26,000<sub> starting</sub></div>
+    </div>
+    <div class="build-card">
+      <div class="build-name">APEX</div>
+      <div class="build-role">Simulation / ML Training</div>
+      <ul class="build-specs">
+        <li><span>CPU</span><span>32-core, HEDT platform</span></li>
+        <li><span>GPU</span><span>48GB, quad-card capable</span></li>
+        <li><span>MEM</span><span>128GB DDR5 ECC</span></li>
+        <li><span>STORAGE</span><span>8TB NVMe Gen5</span></li>
+        <li><span>COOLING</span><span>Dual custom loop</span></li>
+      </ul>
+      <div class="build-price">₹6,90,000<sub> starting</sub></div>
+    </div>
+  </div>
+</section>
+ 
+<section class="section" id="bench">
+  <div class="section-head">
+    <div>
+      <div class="tag">02 — BENCHMARKS</div>
+      <h2>Measured, not marketed</h2>
+    </div>
+    <p>Relative render throughput across our three baseline configurations, own lab, same scene file.</p>
+  </div>
+  <div class="bench-wrap" id="bench-wrap">
+    <div class="bench-row"><div class="bench-label">FIELD</div><div class="bench-track"><div class="bench-fill" data-pct="58"></div></div><div class="bench-val">58%</div></div>
+    <div class="bench-row"><div class="bench-label">FORGE</div><div class="bench-track"><div class="bench-fill" data-pct="82"></div></div><div class="bench-val">82%</div></div>
+    <div class="bench-row"><div class="bench-label">APEX</div><div class="bench-track"><div class="bench-fill" data-pct="100"></div></div><div class="bench-val">100%</div></div>
+  </div>
+</section>
+ 
+<section class="section" id="process">
+  <div class="section-head">
+    <div>
+      <div class="tag">03 — PROCESS</div>
+      <h2>How a build leaves the shop</h2>
+    </div>
+    <p>Four checkpoints, every unit, no exceptions.</p>
+  </div>
+  <div class="process">
+    <div class="process-step"><div class="n">01</div><h3>Spec call</h3><p>We ask what software you run, not what parts you want — the parts follow from that.</p></div>
+    <div class="process-step"><div class="n">02</div><h3>Assembly</h3><p>Hand-built on the bench, cable-managed, no automated pick-and-place shortcuts.</p></div>
+    <div class="process-step"><div class="n">03</div><h3>Burn-in</h3><p>72 hours of sustained load testing under thermal camera before anything ships.</p></div>
+    <div class="process-step"><div class="n">04</div><h3>Delivery</h3><p>Arrives pre-configured with your OS, drivers, and monitoring dashboard installed.</p></div>
+  </div>
+</section>
+ 
+<footer id="contact">
+  <div class="tag">04 — START A BUILD</div>
+  <h2>Tell us what you're rendering.</h2>
+  <a href="#" class="btn btn-primary">Request a spec call →</a>
+  <div class="foot-meta">
+    <span>NULLPOINT SYSTEMS</span>
+    <span>MUMBAI · WORKSHOP BY APPOINTMENT</span>
+    <span>© 2026</span>
+  </div>
+</footer>
+ 
+<script>
+  // uptime counter
+  let seconds = 0;
+  const upEl = document.getElementById('rc-uptime');
+  setInterval(() => {
+    seconds++;
+    const h = String(Math.floor(seconds/3600)).padStart(2,'0');
+    const m = String(Math.floor((seconds%3600)/60)).padStart(2,'0');
+    const s = String(seconds%60).padStart(2,'0');
+    upEl.textContent = `${h}:${m}:${s}`;
+  }, 1000);
+ 
+  // scroll reveal for build cards
+  const cards = document.querySelectorAll('.build-card');
+  const cardObserver = new IntersectionObserver((entries) => {
+    entries.forEach((e, i) => {
+      if(e.isIntersecting){
+        setTimeout(() => e.target.classList.add('in'), i * 90);
+        cardObserver.unobserve(e.target);
+      }
+    });
+  }, {threshold:.2});
+  cards.forEach(c => cardObserver.observe(c));
+ 
+  // benchmark bar fill on scroll
+  const benchObserver = new IntersectionObserver((entries) => {
+    entries.forEach(e => {
+      if(e.isIntersecting){
+        document.querySelectorAll('.bench-fill').forEach(f => {
+          f.style.width = f.dataset.pct + '%';
+        });
+        benchObserver.disconnect();
+      }
+    });
+  }, {threshold:.4});
+  benchObserver.observe(document.getElementById('bench-wrap'));
+</script>
+ 
+</body>
+</html>
+ 
